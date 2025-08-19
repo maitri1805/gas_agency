@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gas Agency System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header>
+        <div class="left">
+            <button id="btnHome" class="btn ghost sm" style="display:none">Home</button>
+        </div>
+        <h1>Gas Agency System </h1>
+        <div class="right">
+            <span class="muted">Signed in: <b id="whoami">—</b></span>
+            <button id="btnLogout" class="btn ghost" style="display:none">Logout</button>
+        </div>
+    </header>
+    
+    <div class="container">
+        <!-- LANDING (choose role) -->
+        <section id="page-landing" class="landing grid">
+            <section class="card">
+                <h2>Welcome</h2>
+                <p class="muted">Choose your portal to continue.</p>
+                <div class="role-grid">
+                    <a href="#" id="goUser" class="landing role-card">
+                        <div class="role-icon" aria-hidden>👤</div>
+                        <h3>User</h3>
+                        <p class="muted">Register / Login, book cylinder, pay via UPI or COD, track history.</p>
+                        <span class="btn">Go to User</span>
+                    </a>
+                    <a href="#" id="goAdmin" class="landing role-card">
+                        <div class="role-icon" aria-hidden>🛠️</div>
+                        <h3>Admin</h3>
+                        <p class="muted">Login, approve/deny requests, mark delivered, review logs.</p>
+                        <span class="btn ghost">Go to Admin</span>
+                    </a>
+                </div>
+            </section>
+    
+            <section class="card" data-tips>
+                <h3>Tips</h3>
+                <ul>
+                    <li>Default admin: <span class="kbd">admin@demo.com</span> / <span class="kbd">demo123</span></li>
+                    <li>You can reset  data from the toast menu in code.</li>
+                </ul>
+            </section>
+        </section>
+    
+        <!-- USER AUTH -->
+        <section id="page-user-auth" class="grid grid-2" style="display:none">
+            <section class="card">
+                <h2>User — Register / Login</h2>
+                <div class="tabs">
+                    <button class="tab active" data-tab="ureg">Register</button>
+                    <button class="tab" data-tab="ulog">Login</button>
+                </div>
+                <div id="ureg" class="grid">
+                    <form id="userRegister">
+                        <label>Full Name<input name="name" required autocomplete="name"></label>
+                        <label>Email<input name="email" type="email" required autocomplete="email"></label>
+                        <label>Password<input name="password" type="password" required autocomplete="new-password"></label>
+                        <label>Phone<input name="phone" inputmode="numeric" pattern="\d{10}" placeholder="10 digits"
+                                required autocomplete="tel"></label>
+                        <label>Address<textarea name="address" required></textarea></label>
+                        <button class="btn" type="submit">Create Account</button>
+                    </form>
+                    <p class="muted">Already have an account? Click the <b>Login</b> tab.</p>
+                </div>
+                <div id="ulog" class="grid" style="display:none">
+                    <form id="userLogin">
+                        <label>Email<input name="email" type="email" required autocomplete="email"></label>
+                        <label>Password<input name="password" type="password" required
+                                autocomplete="current-password"></label>
+                        <button class="btn" type="submit">Login as User</button>
+                    </form>
+                </div>
+            </section>
+            <section class="card" data-tips>
+                <h3>Tips</h3>
+                <ul>
+                    <li>Register once, then login using your email & password.</li>
+                    <li>UPI flow needs a Transaction ID before marking paid.</li>
+                </ul>
+            </section>
+        </section>
+    
+        <!-- USER APP -->
+        <section id="page-user" style="display:none">
+            <nav class="nav">
+                <button class="btn active" data-uview="booking">Booking</button>
+                <button class="btn" data-uview="about">About</button>
+            </nav>
+            <div id="u-booking" class="grid">
+                <section class="card">
+                    <h3>Book Cylinder</h3>
+                    <form id="bookForm" class="grid grid-3">
+                        <label>Quantity<input type="number" name="quantity" min="1" value="1" required></label>
+                        <label>Type<select name="type">
+                                <option value="regular">Regular</option>
+                                <option value="extra">Extra</option>
+                            </select></label>
+                        <label>Payment<select name="method">
+                                <option value="COD">Cash on Delivery</option>
+                                <option value="PAYTM_QR">Paytm QR</option>
+                            </select></label>
+                        <button class="btn" style="grid-column: 1/-1">Book</button>
+                    </form>
+                </section>
+    
+                <section id="paytmBox" class="card" style="display:none">
+                    <h3>Pay via Paytm QR</h3>
+                    <div class="row">
+                        <div class="qr">
+                            <canvas id="qrCanvas" width="160" height="160"></canvas>
+                            <div class="muted" style="margin-top:6px">Scan this QR</div>
+                        </div>
+                        <div class="flex1">
+                            <label>Booking ID<input id="payBookingId" readonly></label>
+                            <label>UPI Transaction ID<input id="upiTxn" placeholder="enter UPI txn id"></label>
+                            <button id="btnMarkPaid" class="btn ok" type="button">Mark Paid</button>
+                            <p id="upiError" class="muted" style="color:#ffb4b4;display:none">Please enter UPI
+                                Transaction ID or scan QR.</p>
+                        </div>
+                    </div>
+                </section>
+    
+                <section class="card">
+                    <div class="row between center">
+                        <h3>My Booking History</h3>
+                        <div>Balance: <span class="kbd" id="balance">₹0.00</span></div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Qty</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Amount</th>
+                                    <th>Payment</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyHistory"></tbody>
+                        </table>
+                    </div>
+                </section>
+    
+                <section class="card">
+                    <h3>Inbox (Emails)</h3>
+                    <div id="inbox" class="inbox"></div>
+                </section>
+            </div>
+            <div id="u-about" class="grid" style="display:none">
+                <section class="card">
+                    <h3>About</h3>
+                    
+                    <ul>
+                        <li>Two roles: User & Admin (separate logins).</li>
+                        <li>QR flow enforces UPI Transaction ID; shows error if missing.</li>
+                        <li>Admin approves/denies/marks delivered; logs everything.</li>
+                    </ul>
+                </section>
+            </div>
+        </section>
+    
+        <!-- ADMIN AUTH -->
+        <section id="page-admin-auth" class="card" style="display:none; max-width:520px; margin:0 auto">
+            <h2>Admin — Login</h2>
+            <form id="adminLogin" class="grid">
+                <label>Email<input name="email" type="email" required value="admin@demo.com" autocomplete="email"></label>
+                <label>Password<input name="password" type="password" required value="demo123"
+                        autocomplete="current-password"></label>
+                <button class="btn" type="submit">Login as Admin</button>
+            </form>
+            <p class="muted" style="margin-top:8px">Default admin: <span class="kbd">admin@demo.com / demo123</span></p>
+        </section>
+    
+        <!-- ADMIN APP -->
+        <section id="page-admin" style="display:none">
+            <nav class="nav">
+                <button class="btn active" data-aview="requests">Booking Requests</button>
+                <button class="btn" data-aview="logs">Logs</button>
+            </nav>
+    
+            <div id="a-requests" class="grid">
+                <section class="card">
+                    <h3>Pending Approvals</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>User</th>
+                                    <th>Qty</th>
+                                    <th>Type</th>
+                                    <th>Amount</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyPending"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+    
+            <div id="a-logs" class="grid" style="display:none">
+                <section class="card">
+                    <h3>Audit Log</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>When</th>
+                                    <th>Actor</th>
+                                    <th>Type</th>
+                                    <th>Target</th>
+                                    <th>Message</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyLogs"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </section>
+    </div>
+    
+    <!-- Mobile tips bottom sheet -->
+    <div class="tips-sheet" id="tipsSheet">
+        <details>
+            <summary>💡 Tips (tap to open)</summary>
+            <ul class="muted" style="margin-top:8px">
+                <li>Default admin: <span class="kbd">admin@demo.com</span> / <span class="kbd">demo123</span></li>
+                <li>Register once, then login to book a cylinder.</li>
+            </ul>
+        </details>
+    </div>
+    
+    <div class="toast" id="toast" style="display:none"></div>
+    <script src="script.js"></script>
+</body>
+
+</html>
